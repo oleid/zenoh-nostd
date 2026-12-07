@@ -15,6 +15,7 @@
 //! | Send a query and await its replies | [`session::Session::get`], [`session::GetBuilder::timeout`], [`session::GetResponses::recv`], [`session::GetResponses::is_complete`] |
 //! | Handle queries without blocking RX | [`session::Session::declare_queryable`], [`session::QueryableQuery::reject`], [`session::Session::reply`], [`session::Session::reply_with_encoding`], [`session::Session::finalize`] |
 //! | Keep receive data after a callback | [`session::FixedCapacitySample`], [`session::FixedCapacityGetResponse`] |
+//! | Announce or withdraw object presence | [`session::Session::declare_token`], [`session::Token::undeclare`] |
 //! | Finish normally or discard a failed connection | [`session::Session::flush`], [`session::Session::clear_declarations`], [`session::Session`] |
 //! | Implement a network adapter | [`platform::ZLinkManager`], [`platform::ZLink`], [`platform::EmbeddedIOLink`] |
 //!
@@ -115,7 +116,7 @@ pub mod session {
         response::*,
         sample::*,
         session::{Session, SessionBuilder, StaticSessionBuilder},
-        session::{get::*, r#pub::*, put::*, querier::*, queryable::*, sub::*},
+        session::{get::*, r#pub::*, put::*, querier::*, queryable::*, sub::*, token::*},
     };
 
     /// Key, callback-storage, logging and error imports, plus the session construction macro.
