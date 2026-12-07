@@ -1,6 +1,6 @@
 use core::str::FromStr;
 
-use zenoh_proto::{CollectionError, SessionError, keyexpr};
+use zenoh_proto::{CollectionError, SessionError, fields::Encoding, keyexpr};
 
 use crate::{api::session::Session, config::ZSessionConfig};
 
@@ -85,6 +85,19 @@ where
         self.session.reply(self.rid, ke, payload).await
     }
 
+    /// Send a reply carrying payload encoding metadata without finalizing the
+    /// request. See [`Session::reply_with_encoding`].
+    pub async fn reply_with_encoding(
+        &self,
+        ke: &keyexpr,
+        payload: &[u8],
+        encoding: Encoding<'_>,
+    ) -> core::result::Result<(), SessionError> {
+        self.session
+            .reply_with_encoding(self.rid, ke, payload, encoding)
+            .await
+    }
+
     /// Send an error reply without finalizing the request. See [`Session::err`].
     pub async fn err(
         &self,
@@ -162,6 +175,19 @@ where
         payload: &[u8],
     ) -> core::result::Result<(), SessionError> {
         self.session.reply(self.rid, ke, payload).await
+    }
+
+    /// Send a reply carrying payload encoding metadata without finalizing the
+    /// request. See [`Session::reply_with_encoding`].
+    pub async fn reply_with_encoding(
+        &self,
+        ke: &keyexpr,
+        payload: &[u8],
+        encoding: Encoding<'_>,
+    ) -> core::result::Result<(), SessionError> {
+        self.session
+            .reply_with_encoding(self.rid, ke, payload, encoding)
+            .await
     }
 
     /// Send an error reply without finalizing the request. See [`Session::err`].
@@ -272,6 +298,19 @@ where
         payload: &[u8],
     ) -> core::result::Result<(), SessionError> {
         self.session.reply(self.rid, ke, payload).await
+    }
+
+    /// Send a reply carrying payload encoding metadata without finalizing the
+    /// request. See [`Session::reply_with_encoding`].
+    pub async fn reply_with_encoding(
+        &self,
+        ke: &keyexpr,
+        payload: &[u8],
+        encoding: Encoding<'_>,
+    ) -> core::result::Result<(), SessionError> {
+        self.session
+            .reply_with_encoding(self.rid, ke, payload, encoding)
+            .await
     }
 
     /// Send an error reply without finalizing the request. See [`Session::err`].

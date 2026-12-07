@@ -38,12 +38,15 @@ where
                 match msg.body {
                     NetworkBody::Push(Push {
                         wire_expr,
-                        payload: PushBody::Put(Put { payload, .. }),
+                        payload:
+                            PushBody::Put(Put {
+                                payload, encoding, ..
+                            }),
                         ..
                     }) => {
                         let ke = wire_expr.suffix;
                         let ke = keyexpr::new(ke)?;
-                        let sample = Sample::new(ke, payload);
+                        let sample = Sample::new_with_encoding(ke, payload, encoding);
 
                         for cb in state.sub_callbacks.intersects(ke) {
                             cb.call(&sample).await;
@@ -59,11 +62,16 @@ where
                         let ke = keyexpr::new(ke)?;
                         let response = match payload {
                             ResponseBody::Reply(Reply {
-                                payload: PushBody::Put(Put { payload, .. }),
+                                payload:
+                                    PushBody::Put(Put {
+                                        payload, encoding, ..
+                                    }),
                                 ..
-                            }) => GetResponse::Ok(Sample::new(ke, payload)),
-                            ResponseBody::Err(Err { payload, .. }) => {
-                                GetResponse::Err(Sample::new(ke, payload))
+                            }) => GetResponse::Ok(Sample::new_with_encoding(ke, payload, encoding)),
+                            ResponseBody::Err(Err {
+                                payload, encoding, ..
+                            }) => {
+                                GetResponse::Err(Sample::new_with_encoding(ke, payload, encoding))
                             }
                         };
 

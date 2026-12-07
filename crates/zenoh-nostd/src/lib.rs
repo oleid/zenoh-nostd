@@ -13,7 +13,7 @@
 //! | Connect and drive a scoped session | [`session::TransportLinkManager::connect`], [`session::Session::new`], [`session::Session::run`] |
 //! | Publish or subscribe | [`session::Session::put`], [`session::Session::declare_subscriber`], [`session::Subscriber::undeclare`] |
 //! | Send a query and await its replies | [`session::Session::get`], [`session::GetBuilder::timeout`], [`session::GetResponses::recv`], [`session::GetResponses::is_complete`] |
-//! | Handle queries without blocking RX | [`session::Session::declare_queryable`], [`session::QueryableQuery::reject`], [`session::Session::reply`], [`session::Session::finalize`] |
+//! | Handle queries without blocking RX | [`session::Session::declare_queryable`], [`session::QueryableQuery::reject`], [`session::Session::reply`], [`session::Session::reply_with_encoding`], [`session::Session::finalize`] |
 //! | Keep receive data after a callback | [`session::FixedCapacitySample`], [`session::FixedCapacityGetResponse`] |
 //! | Finish normally or discard a failed connection | [`session::Session::flush`], [`session::Session::clear_declarations`], [`session::Session`] |
 //! | Implement a network adapter | [`platform::ZLinkManager`], [`platform::ZLink`], [`platform::EmbeddedIOLink`] |

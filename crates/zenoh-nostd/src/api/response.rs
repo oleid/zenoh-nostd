@@ -16,12 +16,14 @@ pub enum GetResponse<'a> {
 }
 
 impl<'a> GetResponse<'a> {
-    /// Construct a successful reply view borrowing the key and payload.
+    /// Construct a successful reply view borrowing the key and payload; the
+    /// sample reports the default (raw bytes) encoding.
     pub fn ok(ke: &'a keyexpr, payload: &'a [u8]) -> Self {
         Self::Ok(Sample::new(ke, payload))
     }
 
-    /// Construct an application error reply view borrowing the key and error payload.
+    /// Construct an application error reply view borrowing the key and error
+    /// payload; the sample reports the default (raw bytes) encoding.
     pub fn err(ke: &'a keyexpr, payload: &'a [u8]) -> Self {
         Self::Err(Sample::new(ke, payload))
     }
@@ -30,8 +32,9 @@ impl<'a> GetResponse<'a> {
 #[derive(Debug)]
 /// Owned get reply with independent key and payload byte capacities.
 ///
-/// `TryFrom<&GetResponse>` preserves success/error status and copies both fields,
-/// returning `CollectionTooSmall` if either capacity is exceeded.
+/// `TryFrom<&GetResponse>` preserves success/error status and copies the key,
+/// payload, and encoding identifier (the encoding schema is dropped), returning
+/// `CollectionTooSmall` if either capacity is exceeded.
 ///
 /// ```
 /// use zenoh_nostd::session::{FixedCapacityGetResponse, GetResponse};

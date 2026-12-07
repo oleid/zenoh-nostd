@@ -3,7 +3,7 @@ use embassy_sync::channel::{DynamicReceiver, DynamicSender};
 use zenoh_proto::{
     SessionError,
     exts::QoS,
-    fields::{ConsolidationMode, Reliability, WireExpr},
+    fields::{ConsolidationMode, Encoding, Reliability, WireExpr},
     keyexpr,
     msgs::*,
 };
@@ -414,7 +414,8 @@ impl<'transport, 'resources: 'transport, Config> Session<'transport, 'resources,
 where
     Config: ZSessionConfig,
 {
-    /// Send a successful reply for an accepted incoming request ID.
+    /// Send a successful reply with the default (raw bytes) encoding for an
+    /// accepted incoming request ID.
     ///
     /// Does not finalize the request. After all replies for this handler are sent,
     /// call [`Self::finalize`] once outside the receive callback. Write errors or
@@ -424,6 +425,32 @@ where
         rid: u32,
         ke: &keyexpr,
         payload: &[u8],
+    ) -> core::result::Result<(), SessionError> {
+        self.reply_with_encoding(rid, ke, payload, Encoding::default())
+            .await
+    }
+
+    /// Send a successful reply for an accepted incoming request ID, carrying
+    /// payload encoding metadata.
+    ///
+    /// The encoding travels with the reply payload; receivers observe it on the
+    /// delivered [`Sample`](crate::session::Sample::encoding). Encoding ids are
+    /// application-defined; peers that deserialize typed payloads may reject
+    /// ids they do not know. Does not finalize the request; see [`Self::reply`]
+    /// for the reply/finalize contract.
+    ///
+    /// # Buffer limits
+    ///
+    /// Ensure the whole encoded reply fits the configured protocol batch,
+    /// including key, metadata, encoding schema and framing. The current codec
+    /// can skip an oversized message without returning an error; no
+    /// fragmentation is provided.
+    pub async fn reply_with_encoding(
+        &self,
+        rid: u32,
+        ke: &keyexpr,
+        payload: &[u8],
+        encoding: Encoding<'_>,
     ) -> core::result::Result<(), SessionError> {
         Ok(self
             .driver
@@ -439,6 +466,7 @@ where
                         consolidation: ConsolidationMode::None,
                         payload: PushBody::Put(Put {
                             payload,
+                            encoding,
                             ..Default::default()
                         }),
                     }),
